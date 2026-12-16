@@ -2714,13 +2714,22 @@ use bincode::{
 
 #[cfg(feature = "impl_bincode")]
 mod bincode_support {
-    use super::{Array, SmallVec};
-    use bincode::{de::read::Reader, error::DecodeError};
+    use {
+        super::{
+            Array,
+            SmallVec
+        },
+        bincode::{
+            de::read::Reader,
+            error::DecodeError
+        }
+    };
 
     /// First step of the proportional-growth reader, in bytes.
     const MIN_CHUNK: usize = 16 * 1024;
-    /// Most that is reserved up front for non-`u8` items, in bytes. The length prefix is
-    /// untrusted, so it must not be able to force a large allocation by itself.
+    /// Most that is reserved up front for non-`u8` items, in bytes. The length
+    /// prefix is untrusted, so it must not be able to force a large allocation
+    /// by itself.
     const MAX_PREALLOC_BYTES: usize = 1024 * 1024;
 
     pub(super) fn alloc_error() -> DecodeError {
@@ -2735,11 +2744,12 @@ mod bincode_support {
     /// Appends `len` zeroed bytes to `vec` and fills them from `reader`.
     ///
     /// # Safety
-    /// `A::Item` must be `u8` and `vec` must have spare capacity for `len` elements.
+    /// `A::Item` must be `u8` and `vec` must have spare capacity for `len`
+    /// elements.
     unsafe fn zero_and_read<A: Array, R: Reader>(
         vec: &mut SmallVec<A>,
         len: usize,
-        reader: &mut R,
+        reader: &mut R
     ) -> Result<(), DecodeError> {
         let old = vec.len();
         core::ptr::write_bytes(vec.as_mut_ptr().add(old), 0, len);
@@ -2751,17 +2761,18 @@ mod bincode_support {
 
     /// Reads exactly `len` bytes from `reader` into the empty `vec`.
     ///
-    /// If the reader can already see all `len` bytes (`peek_read`, e.g. a slice reader),
-    /// they are copied straight into one exact allocation. Otherwise the buffer grows in
-    /// steps proportional to the bytes already received, so a bogus length prefix cannot
-    /// make us allocate or zero much more than the input really contains.
+    /// If the reader can already see all `len` bytes (`peek_read`, e.g. a slice
+    /// reader), they are copied straight into one exact allocation. Otherwise
+    /// the buffer grows in steps proportional to the bytes already received, so
+    /// a bogus length prefix cannot make us allocate or zero much more than the
+    /// input really contains.
     ///
     /// # Safety
     /// `A::Item` must be `u8`.
     pub(super) unsafe fn read_bytes<A: Array, R: Reader>(
         vec: &mut SmallVec<A>,
         len: usize,
-        reader: &mut R,
+        reader: &mut R
     ) -> Result<(), DecodeError> {
         if let Some(src) = reader.peek_read(len) {
             vec.try_reserve_exact(len).map_err(|_| alloc_error())?;
