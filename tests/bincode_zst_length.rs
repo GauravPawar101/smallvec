@@ -2,7 +2,10 @@
 //! must not make `SmallVec` decoding loop for (up to) `u64::MAX` iterations.
 #![cfg(feature = "impl_bincode")]
 
-use {bincode::error::DecodeError, smallvec::SmallVec};
+use {
+    bincode::error::DecodeError,
+    smallvec::SmallVec
+};
 
 // 253 announces an eight-byte little-endian u64 in bincode's standard varint
 // encoding.
